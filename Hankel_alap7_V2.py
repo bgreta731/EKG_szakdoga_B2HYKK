@@ -194,8 +194,7 @@ def r_csucsok_keresese(jel: np.ndarray, fs: float,) -> np.ndarray:
 def detektalasi_minoseg_ellenorzese(
     r_csucsok: np.ndarray,
     jel_hossza: int,
-    fs: float,
-) -> dict:
+    fs: float,) -> dict:
     r_csucsok = np.asarray(r_csucsok, dtype=int)
     if jel_hossza <= 0:
         raise ValueError("A jel hossza nem lehet nulla vagy negatív.")
@@ -205,20 +204,17 @@ def detektalasi_minoseg_ellenorzese(
         return {
             "megbizhato": False,
             "hibaokok": ["Háromnál kevesebb R-csúcs áll rendelkezésre."],
-            "r_csucsok_szama": int(r_csucsok.size),
-        }
+            "r_csucsok_szama": int(r_csucsok.size),}
     if np.any(r_csucsok < 0) or np.any(r_csucsok >= jel_hossza):
         return {
             "megbizhato": False,
             "hibaokok": ["Legalább egy R-csúcs a jel határain kívülre esik."],
-            "r_csucsok_szama": int(r_csucsok.size),
-        }
+            "r_csucsok_szama": int(r_csucsok.size),}
     if np.any(np.diff(r_csucsok) <= 0):
         return {
             "megbizhato": False,
             "hibaokok": ["Az R-csúcsok nem szigorúan növekvő sorrendben vannak."],
-            "r_csucsok_szama": int(r_csucsok.size),
-        }
+            "r_csucsok_szama": int(r_csucsok.size),}
 
     rr_mintak = np.diff(r_csucsok)
     median_rr_minta = float(np.median(rr_mintak))
@@ -226,8 +222,7 @@ def detektalasi_minoseg_ellenorzese(
         return {
             "megbizhato": False,
             "hibaokok": ["A medián RR-távolság nem pozitív."],
-            "r_csucsok_szama": int(r_csucsok.size),
-        }
+            "r_csucsok_szama": int(r_csucsok.size),}
 
     median_rr_mp = median_rr_minta / fs
     jel_hossz_mp = jel_hossza / fs
@@ -261,30 +256,16 @@ def detektalasi_minoseg_ellenorzese(
 
     hibaokok: list[str] = []
     if lefedettseg < MIN_DETEKTALASI_LEFEDETTSEG:
-        hibaokok.append(
-            f"Az R-csúcsok időbeli lefedettsége csak {100 * lefedettseg:.1f}%."
-        )
+        hibaokok.append(f"Az R-csúcsok időbeli lefedettsége csak {100 * lefedettseg:.1f}%.")
     if elso_res_rr_arany > MAX_SZELSO_RR_ARANY:
         hibaokok.append(
-            f"Az első R-csúcs előtt {elso_r_elotti_res_mp:.2f} s telt el, "
-            f"ami a medián RR {elso_res_rr_arany:.1f}-szerese."
-        )
+            f"Az első R-csúcs előtt {elso_r_elotti_res_mp:.2f} s telt el, ami a medián RR {elso_res_rr_arany:.1f}-szerese.")
     if utolso_res_rr_arany > MAX_SZELSO_RR_ARANY:
-        hibaokok.append(
-            f"Az utolsó R-csúcs után {utolso_r_utani_res_mp:.2f} s maradt, "
-            f"ami a medián RR {utolso_res_rr_arany:.1f}-szerese."
-        )
+        hibaokok.append(f"Az utolsó R-csúcs után {utolso_r_utani_res_mp:.2f} s maradt, ami a medián RR {utolso_res_rr_arany:.1f}-szerese.")
     if maximalis_rr_arany > MAX_BELSO_RR_ARANY:
-        hibaokok.append(
-            f"A legnagyobb belső RR-távolság a medián RR "
-            f"{maximalis_rr_arany:.1f}-szerese."
-        )
+        hibaokok.append(f"A legnagyobb belső RR-távolság a medián RR {maximalis_rr_arany:.1f}-szerese.")
     if talalati_arany < MIN_TALALATI_ARANY:
-        hibaokok.append(
-            f"A becsült ütéseknek csak {100 * talalati_arany:.1f}%-át "
-            "sikerült megtalálni."
-        )
-
+        hibaokok.append(f"A becsült ütéseknek csak {100 * talalati_arany:.1f}%-át sikerült megtalálni.")
     return {
         "megbizhato": not hibaokok,
         "hibaokok": hibaokok,
@@ -299,8 +280,7 @@ def detektalasi_minoseg_ellenorzese(
         "maximalis_rr_arany": maximalis_rr_arany,
         "hosszu_rr_szakaszok": hosszu_rr_szakaszok,
         "talalati_arany": talalati_arany,
-        "idobeli_lefedettseg": lefedettseg,
-    }
+        "idobeli_lefedettseg": lefedettseg,}
 
 def dinamikus_hatarok(r_csucsok: np.ndarray, jobb_arany: float = JOBB_ARANY,) -> np.ndarray:
     r_csucsok = np.asarray(r_csucsok,dtype=int,)
@@ -354,11 +334,9 @@ def szivveres_technikai_ellenorzese(szivveres_adat: dict,fs: float, hankel_ablak
     if jel.ndim != 1:
         hibak.append("A szívverés nem egydimenziós.")
         return hibak
-
     if jel.size == 0:
         hibak.append("A szívverés üres.")
         return hibak
-
     if not np.all(np.isfinite(jel)):
         hibak.append("A szívverés NaN vagy végtelen értéket tartalmaz.")
     if jel.size < hankel_ablak:
@@ -446,8 +424,7 @@ def r_s_arany_kiszamitasa(szivveres_adat: dict,fs: float,) -> dict:
         return {
             "ervenyes": False,
             "hibaok": (
-                "Az érzékelt S-hullám amplitúdója "
-                "túl kicsi a megbízható arányszámításhoz."),
+                "Az érzékelt S-hullám amplitúdója túl kicsi a megbízható arányszámításhoz."),
             "bazisvonal_mv": bazisvonal,
             "r_amplitudo_mv": r_amplitudo,
             "s_amplitudo_mv": s_amplitudo,
@@ -462,8 +439,7 @@ def r_s_arany_kiszamitasa(szivveres_adat: dict,fs: float,) -> dict:
         return {
             "ervenyes": False,
             "hibaok": (
-                "Az S-amplitúdó gyakorlatilag nulla, "
-                "ezért az R/S arány nem számítható ki."),
+                "Az S-amplitúdó gyakorlatilag nulla, ezért az R/S arány nem számítható ki."),
             "bazisvonal_mv": bazisvonal,
             "r_amplitudo_mv": r_amplitudo,
             "s_amplitudo_mv": s_amplitudo,
@@ -594,34 +570,19 @@ def egyedi_hankel_alterek_keszitese(szivveresek: list[dict], fs: float,) -> tupl
     for index, szivveres_adat in enumerate(szivveresek):
         hibaokok = szivveres_technikai_ellenorzese( szivveres_adat=szivveres_adat, fs=fs,hankel_ablak=hankel_ablak,)
         if hibaokok:
-            hibas.append({
-                "index": index,
-                "r_csucs_globalis": szivveres_adat.get( "r_csucs_globalis"),
-                "hibaokok": hibaokok,})
+            hibas.append({"index": index, "r_csucs_globalis": szivveres_adat.get( "r_csucs_globalis"), "hibaokok": hibaokok,})
             continue
         H = hankel_matrix(szivveres=szivveres_adat["jel"], hankel_ablak=hankel_ablak,)
         U, szingularis_ertekek, _ = np.linalg.svd( H, full_matrices=False,)
         if U.shape[1] < ALTER_DIMENZIO:
-            hibas.append({
-                "index": index,
-                "r_csucs_globalis": szivveres_adat["r_csucs_globalis"],
-                "hibaokok": ["Az SVD nem adott elegendő dimenziót."],})
+            hibas.append({"index": index, "r_csucs_globalis": szivveres_adat["r_csucs_globalis"], "hibaokok": ["Az SVD nem adott elegendő dimenziót."],})
             continue
         egyedi_alter = U[:,:ALTER_DIMENZIO]
         jellemzok = kombinalt_jellemzok_kiszamitasa(szivveres_adat=szivveres_adat,fs=fs)
-        elfogadott.append({
-            "index": index,
-            "hankel": H,
-            "alter": egyedi_alter,
-            "szingularis_ertekek": szingularis_ertekek,
-            "r_csucs_globalis": szivveres_adat["r_csucs_globalis"],
-            "kezdet": szivveres_adat["kezdet"],
-            "veg": szivveres_adat["veg"],
-            "hossz_minta": szivveres_adat["hossz_minta"],
-            "elozo_rr_mp": szivveres_adat["elozo_rr_mp"],
-            "kovetkezo_rr_mp": szivveres_adat["kovetkezo_rr_mp"],
-            "jellemzok":jellemzok,
-            "r_s_jellemzok":jellemzok[JELLEMZO_RS],})
+        elfogadott.append({ "index": index, "hankel": H, "alter": egyedi_alter, "szingularis_ertekek": szingularis_ertekek,
+            "r_csucs_globalis": szivveres_adat["r_csucs_globalis"], "kezdet": szivveres_adat["kezdet"], "veg": szivveres_adat["veg"],
+            "hossz_minta": szivveres_adat["hossz_minta"], "elozo_rr_mp": szivveres_adat["elozo_rr_mp"],  "kovetkezo_rr_mp": szivveres_adat["kovetkezo_rr_mp"],
+            "jellemzok":jellemzok, "r_s_jellemzok":jellemzok[JELLEMZO_RS],})
     if not elfogadott:
         raise ValueError("Egyetlen technikailag megfelelő ütés sem maradt.")
     return elfogadott, hibas
@@ -683,13 +644,10 @@ def morfologiai_kiugrok_szurese(elfogadott_alterek: list[dict],) -> tuple[list[d
             megmentett_indexhalmaz.update(globalis_indexek.tolist())
             csoport_tavolsagai = kiugro_tavolsagmatrix[np.ix_(helyi_indexek,helyi_indexek)]
             felso_haromszog = csoport_tavolsagai[np.triu_indices(helyi_indexek.size,k=1)]
-            megmentett_csoportok.append({
-                "elemszam":int(globalis_indexek.size),
-                "elfogadott_indexek":globalis_indexek.tolist(),
+            megmentett_csoportok.append({"elemszam":int(globalis_indexek.size), "elfogadott_indexek":globalis_indexek.tolist(),
                 "eredeti_utes_indexek":[int(elfogadott_alterek[i]["index"]) for i in globalis_indexek],
                 "r_csucsok_globalis":[int(elfogadott_alterek[i]["r_csucs_globalis"]) for i in globalis_indexek],
-                "atlagos_belso_tavolsag":float(np.mean(felso_haromszog)),
-                "maximalis_belso_tavolsag":float(np.max(felso_haromszog)),})
+                "atlagos_belso_tavolsag":float(np.mean(felso_haromszog)), "maximalis_belso_tavolsag":float(np.max(felso_haromszog)),})
     torlendo_indexek = np.asarray(
         [int(i) for i in potencialis_kiugro_indexek if int(i) not in megmentett_indexhalmaz],
         dtype=int,)
@@ -708,30 +666,18 @@ def morfologiai_kiugrok_szurese(elfogadott_alterek: list[dict],) -> tuple[list[d
         else:
             robusztus_z = 0.0
         if i in torlendo_indexhalmaz:
-            kiugrok.append({
-                "elfogadott_index_szures_elott":int(i),
-                "eredeti_utes_index":int(adat["index"]),
-                "r_csucs_globalis":int(adat["r_csucs_globalis"]),
-                "median_tavolsag":float(median_tavolsagok[i]),
-                "robusztus_z":robusztus_z,
-                "kiugro_hatar":float(kiugro_hatar),})
+            kiugrok.append({"elfogadott_index_szures_elott":int(i), "eredeti_utes_index":int(adat["index"]),"r_csucs_globalis":int(adat["r_csucs_globalis"]),
+                "median_tavolsag":float(median_tavolsagok[i]), "robusztus_z":robusztus_z,"kiugro_hatar":float(kiugro_hatar),})
         else:
             megtartott.append(adat)
     if len(megtartott) < MIN_MEGMARADO_UTES:
         raise ValueError(f"A műtermékszűrés után csak {len(megtartott)} ütés maradt.")
     statisztika = {
-        "szures_elotti_utesek":int(elemszam),
-        "potencialis_kiugrok":int(potencialis_kiugro_indexek.size),
-        "megmentett_utesek":int(len(megmentett_indexhalmaz)),
-        "megmentett_csoportok":megmentett_csoportok,
-        "megtartott_utesek":int(len(megtartott)),
-        "eltavolitott_utesek":int(len(kiugrok)),
-        "median_utes_tavolsag":kozeppont,
-        "mad":mad,
-        "robusztus_szoras":float(robusztus_szoras),
-        "alkalmazott_tobblet":float(alkalmazott_tobblet),
-        "kiugro_hatar":float(kiugro_hatar),
-        "median_tavolsagok":median_tavolsagok,}
+        "szures_elotti_utesek":int(elemszam), "potencialis_kiugrok":int(potencialis_kiugro_indexek.size),
+        "megmentett_utesek":int(len(megmentett_indexhalmaz)),"megmentett_csoportok":megmentett_csoportok,
+        "megtartott_utesek":int(len(megtartott)), "eltavolitott_utesek":int(len(kiugrok)),
+        "median_utes_tavolsag":kozeppont, "mad":mad, "robusztus_szoras":float(robusztus_szoras),
+        "alkalmazott_tobblet":float(alkalmazott_tobblet), "kiugro_hatar":float(kiugro_hatar), "median_tavolsagok":median_tavolsagok,}
     return megtartott,kiugrok,statisztika
 
 def alterek_csoportositasa(elfogadott_alterek: list[dict],tavolsag_kuszob: float = CSOPORT_TAVOLSAG_KUSZOB,) -> tuple[np.ndarray, np.ndarray]:
@@ -810,10 +756,7 @@ def paciens_referencia_keszitese(elfogadott_alterek: list[dict], paciens_id: int
         if csoportbeli_indexek.size < min_csoport_elemszam:
             for elfogadott_index in csoportbeli_indexek:
                 adat = elfogadott_alterek[int(elfogadott_index)]
-                maganyos_utesek.append({
-                    "elfogadott_index":int(elfogadott_index),
-                    "eredeti_utes_index":int(adat["index"]),
-                    "r_csucs_globalis":int(adat["r_csucs_globalis"]),})
+                maganyos_utesek.append({ "elfogadott_index":int(elfogadott_index), "eredeti_utes_index":int(adat["index"]), "r_csucs_globalis":int(adat["r_csucs_globalis"]),})
             continue
         csoport_alterek = [elfogadott_alterek[int(i)]["alter"]for i in csoportbeli_indexek]
         csoport_adatok = [elfogadott_alterek[int(i)]for i in csoportbeli_indexek]
@@ -835,43 +778,22 @@ def paciens_referencia_keszitese(elfogadott_alterek: list[dict], paciens_id: int
             else:
                 megtartott_energia = 0.0
             energia_aranyok.append(megtartott_energia)
-        referencia_csoportok.append({
-            "eredeti_cimke": int(eredeti_cimke),
-            "elemszam": int(csoportbeli_indexek.size),
-            "referenciaalter": referenciaalter,
-            "projektor_sajatertekek": projektor_sajatertekek,
-            "elfogadott_indexek": csoportbeli_indexek.astype(int).tolist(),
-            "eredeti_utes_indexek": eredeti_utes_indexek,
-            "r_csucsok_globalis": r_csucsok,
-            "atlagos_referencia_tavolsag": float(np.mean(referencia_tavolsagok)),
-            "maximalis_referencia_tavolsag": float(np.max(referencia_tavolsagok)),
-            "atlagos_megtartott_energia":float(np.mean(energia_aranyok)),
-            "minimalis_megtartott_energia":float(np.min(energia_aranyok)),
-            "jellemzo_osszefoglalok":jellemzo_osszefoglalok,
-            "jellemzo_ertekek":jellemzo_ertekek,
-            "jellemzo_minosegi_ertekek":jellemzo_minosegi_ertekek,
-            "r_s_osszefoglalo":jellemzo_osszefoglalok[JELLEMZO_RS],})
+        referencia_csoportok.append({"eredeti_cimke": int(eredeti_cimke), "elemszam": int(csoportbeli_indexek.size),
+            "referenciaalter": referenciaalter, "projektor_sajatertekek": projektor_sajatertekek, "elfogadott_indexek": csoportbeli_indexek.astype(int).tolist(),
+            "eredeti_utes_indexek": eredeti_utes_indexek,"r_csucsok_globalis": r_csucsok, "atlagos_referencia_tavolsag": float(np.mean(referencia_tavolsagok)),
+            "maximalis_referencia_tavolsag": float(np.max(referencia_tavolsagok)), "atlagos_megtartott_energia":float(np.mean(energia_aranyok)),
+            "minimalis_megtartott_energia":float(np.min(energia_aranyok)), "jellemzo_osszefoglalok":jellemzo_osszefoglalok, "jellemzo_ertekek":jellemzo_ertekek,
+            "jellemzo_minosegi_ertekek":jellemzo_minosegi_ertekek,"r_s_osszefoglalo":jellemzo_osszefoglalok[JELLEMZO_RS],})
     referencia_csoportok.sort(key=lambda csoport: csoport["elemszam"], reverse=True, )
     for rang, csoport in enumerate(referencia_csoportok, start=1 ):
         csoport["preferencia_rang"] = rang
     if not referencia_csoportok:
         raise ValueError("Nem jött létre legalább kételemű referenciacsoport." )
-    return {
-        "paciens_id": int(paciens_id),
-        "rekord_nev": rekord_nev,
-        "vezetes": VEZETES,
-        "fs": float(fs),
-        "hankel_ablak_mp": HANKEL_ABLAK_MP,
-        "hankel_ablak_minta":int(round(HANKEL_ABLAK_MP * fs)),
-        "alter_dimenzio": ALTER_DIMENZIO,
-        "referencia_tipus":REFERENCIA_FAJL_AZONOSITO,
-        "jellemzok":list(KOMBINALT_JELLEMZOK),
-        "jellemzo_modszertan":kombinalt_jellemzo_modszertan(),
-        "csoport_tavolsag_kuszob":float(tavolsag_kuszob),
-        "elfogadott_utesek_szama":len(elfogadott_alterek),
-        "referencia_csoportok":referencia_csoportok,
-        "maganyos_utesek":maganyos_utesek,
-        "tavolsagmatrix": tavolsagmatrix,}
+    return { "paciens_id": int(paciens_id), "rekord_nev": rekord_nev, "vezetes": VEZETES, "fs": float(fs), "hankel_ablak_mp": HANKEL_ABLAK_MP,
+        "hankel_ablak_minta":int(round(HANKEL_ABLAK_MP * fs)),"alter_dimenzio": ALTER_DIMENZIO,  "referencia_tipus":REFERENCIA_FAJL_AZONOSITO,
+        "jellemzok":list(KOMBINALT_JELLEMZOK), "jellemzo_modszertan":kombinalt_jellemzo_modszertan(),
+        "csoport_tavolsag_kuszob":float(tavolsag_kuszob), "elfogadott_utesek_szama":len(elfogadott_alterek),
+        "referencia_csoportok":referencia_csoportok, "maganyos_utesek":maganyos_utesek, "tavolsagmatrix": tavolsagmatrix,}
 
 def json_kompatibilis(ertek):
     if isinstance(ertek,np.ndarray):
