@@ -33,7 +33,7 @@ PACIENSLISTA_BETEG = tuple(sorted(PACIENSLISTA_SZIVINFARKTUS +  PACIENSLISTA_KAR
 PACIENSLISTA_OSSZES = tuple(sorted(PACIENSLISTA_EGESZSEGES + PACIENSLISTA_BETEG))
 PACIENSLISTAK = {"egeszseges":PACIENSLISTA_EGESZSEGES,"beteg":PACIENSLISTA_BETEG,"szivinfarktus":PACIENSLISTA_SZIVINFARKTUS,"kardiomiopatia":PACIENSLISTA_KARDIOMIOPATIA,"tawara_szar_blokk":PACIENSLISTA_TAWARA_SZAR_BLOKK, "osszes":PACIENSLISTA_OSSZES}
 AKTIV_KISERLETI_CSOPORT = "egeszseges"
-REFERENCIA_JELOLTKOR = "aktiv"  # "aktiv": csak a kiválasztott csoport; "osszes": minden betöltött referencia
+REFERENCIA_JELOLTKOR = "aktiv"
 if AKTIV_KISERLETI_CSOPORT not in PACIENSLISTAK:
     raise ValueError(f"Ismeretlen kísérleti csoport: {AKTIV_KISERLETI_CSOPORT}. Választható: {sorted(PACIENSLISTAK)}")
 PACIENSLISTA = PACIENSLISTAK[AKTIV_KISERLETI_CSOPORT]
@@ -71,7 +71,6 @@ MIN_ELASZTIKUS_ERVENYES_UTES_ARANY = 0.60
 MIN_ELASZTIKUS_TAVOLSAG_KULONBSEG = 0.02
 ELASZTIKUS_REFERENCIA_CACHE: dict[tuple[int,str],dict] = {}
 
-# Az amplitúdó csak a már kialakult első két hely szoros állásánál használható.
 AMPLITUDO_MAX_KOZOS_SULY = 0.0
 AMPLITUDO_UJRARANGSOR_KUSZOB = 0.005
 MIN_AMPLITUDO_KOZOS_MEGBIZHATOSAG = 0.25
@@ -79,10 +78,9 @@ MIN_AMPLITUDO_TAVOLSAG_KULONBSEG = 0.02
 MAX_AMPLITUDO_TAVOLSAG = 0.80
 MIN_REFERENCIA_JELLEMZO_UTES = 5
 
-# Ezek a régi elfogadási küszöbök összehasonlítási céllal megmaradnak, de a rangsor javítása után újra kell validálni őket.
 ABSZOLUT_ELFOGADASI_KUSZOB = 0.04
 MIN_ELFOGADOTT_UTES_ARANY = 0.60
-MIN_DONTESI_KULONBSEG = 0.005 #5
+MIN_DONTESI_KULONBSEG = 0.005 
 ADATLETOLTES_PROBAK = 4
 ADATLETOLTES_VARAKOZAS_MP = 2.0
 RR_ELTERES_HATAR = 0.25
@@ -146,7 +144,6 @@ def klinikai_cache_mentese(cache: dict) -> None:
     ideiglenes.write_text(json.dumps(cache,ensure_ascii=False,indent=2),encoding="utf-8"); ideiglenes.replace(KLINIKAI_CACHE)
 
 KLINIKAI_CACHE_ADATOK = klinikai_cache_betoltese()
-
 def klinikai_mezok_keszitese(megjegyzesek: list[str]) -> dict[str,str]:
     mezok: dict[str,str] = {}
     for sor in megjegyzesek:
@@ -411,7 +408,6 @@ def utes_adatai_pacienstol(utes_adat: dict,referencia_csoportok: list[dict]) -> 
             kulonbseg,szoras,megbizhatosag = jellemzo_kulonbseg_es_megbizhatosag(kulcs,utes_adat["jellemzok"][kulcs],csoport["jellemzok"][kulcs])
             adat[kulcs + "_kulonbseg"] = kulonbseg; adat[kulcs + "_referencia_szoras"] = szoras; adat[kulcs + "_megbizhatosag"] = megbizhatosag
         csoport_eredmenyek.append(adat)
-    # Minden adat ugyanabból, a Grassmann szerint legjobb referenciacsoportból származik.
     return min(csoport_eredmenyek,key=lambda a:a["grassmann"])
 
 def veges_median(ertekek) -> float:
