@@ -4,19 +4,16 @@ import numpy as np
 import urllib.request
 import re
 
-#1. a paciens adatainak megjelenítése a tartalmat hordozó esetekben
 def paciens_adatok(sorszam):
     paciens_str = str(sorszam).zfill(3)
     patient_folder = f"patient{paciens_str}"
     base_dir = 'ptbdb/1.0.0'
     full_path = f"{base_dir}/{patient_folder}"
     print(f"--- PTB: {paciens_str}. páciens adatainak keresése... ---\n")
-
     try:
         url = f"https://physionet.org/files/{full_path}/"
         with urllib.request.urlopen(url) as response:
             html = response.read().decode('utf-8')
-
         rekord_lista = sorted(list(set(re.findall(r'href="(s\d{4}[a-zA-Z_]*)\.hea"', html))))
         if not rekord_lista:
             return f"Nincs rekord itt: {url}"
@@ -38,8 +35,6 @@ def paciens_adatok(sorszam):
     except Exception as e:
         return f"Hiba: {e}"
 
-
-#2. a felvétel mentése képként
 def paciens_ekg_kep(sorszam, masodperc):
     paciens_str = str(sorszam).zfill(3)
     full_online_dir = 'ptbdb/1.0.0/patient' + paciens_str
@@ -58,7 +53,6 @@ def paciens_ekg_kep(sorszam, masodperc):
         records = sorted(list(set(re.findall(r'href="(s\d{4}[a-zA-Z_]*)\.hea"', html))))
         if not records:
             return 'Nincs ez a páciens'
-
         mentett_fajlok = []
         for file_name in records:
             try:
@@ -67,19 +61,15 @@ def paciens_ekg_kep(sorszam, masodperc):
                 for v in keresett_vezetesek:
                     if v in ptb_sorrend:
                         valaszthato_adatok.append(ptb_sorrend[v])
-
                 if not valaszthato_adatok:
                     print(f" Hibás vezetések {file_name} fájlhoz.")
                     continue
-
                 veg_index = int(masodperc * record.fs)
                 idovonal = np.arange(veg_index) / record.fs
                 sorok_szama = len(valaszthato_adatok)
                 fig, axes = plt.subplots(nrows=sorok_szama, ncols=1, figsize=(15, 2.5 * sorok_szama), sharex=True)
-
                 if sorok_szama == 1:
                     axes = [axes]
-
                 for i, info in enumerate(valaszthato_adatok):
                     ax = axes[i]
                     adat_oszlop = info['idx']
@@ -90,7 +80,6 @@ def paciens_ekg_kep(sorszam, masodperc):
                     ax.grid(True, which='minor', color='red', linestyle='-', linewidth=0.3, alpha=0.2)
                     ax.minorticks_on()
                     ax.set_ylabel('mV')
-
                 plt.xlabel('Idő (másodperc)')
                 plt.tight_layout()
                 fajlnev = f"paciens_{paciens_str}_{file_name}_ekg.png"
@@ -98,7 +87,6 @@ def paciens_ekg_kep(sorszam, masodperc):
                 plt.close()
                 print(f"  Mentve: {fajlnev}")
                 mentett_fajlok.append(fajlnev)
-
             except Exception as e_belso:
                 print(f"  Hiba {file_name} fájl mentésekor: {e_belso}")
                 continue
@@ -106,20 +94,15 @@ def paciens_ekg_kep(sorszam, masodperc):
     except Exception as e:
         return f"Hiba történt a mappa elérése közben: {e}"
 
-
-#felvétel mint számsorozat
 def ekg_szamsor(sorszam, rekord_nev, vezetes, kezdo_mp, hossz_mp):
     paciens_str = str(sorszam).zfill(3)
     full_online_dir = f'ptbdb/1.0.0/patient{paciens_str}'
     ptb_sorrend = {
         'i': 0, 'ii': 1, 'iii': 2, '1': 0, '2': 1, '3': 2, 'avr': 3, 'avl': 4, 'avf': 5,
         'v1': 6, 'v2': 7, 'v3': 8, 'v4': 9, 'v5': 10, 'v6': 11, 'vx': 12, 'vy': 13, 'vz': 14}
-
     if vezetes not in ptb_sorrend:
         raise ValueError("Ismeretlen vezetés név.")
-
     idx = ptb_sorrend[vezetes.lower()]
-
     try:
         record = wfdb.rdrecord(record_name=rekord_nev, pn_dir=full_online_dir)
         fs = record.fs
@@ -128,11 +111,9 @@ def ekg_szamsor(sorszam, rekord_nev, vezetes, kezdo_mp, hossz_mp):
         szamsor = record.p_signal[start_idx:end_idx, idx]
         szamsor = np.nan_to_num(szamsor)
         return szamsor, fs
-
     except Exception as e:
         print(f"Hiba a kinyerés során: {e}")
         return None, None
-
 
 def fiktiv_szivveres(frekvencia, hossz, stresszes=False):
     t = np.linspace(0, 300, hossz)
